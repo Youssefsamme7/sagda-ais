@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>متجر Skin Care - عرض المنتجات</title>
+
+  <style>
+    :root{
+      --accent:#16a34a;
+      --bg:#f6f8f7;
+      --card:#ffffff;
+      --muted:#6b7280;
+      font-family: Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111}
+
+    header{
+      background:linear-gradient(90deg, rgba(22,163,74,0.06), rgba(22,163,74,0.03));
+      padding:22px 20px;
+      display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap
+    }
+
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:var(--card);
+      display:grid;place-items:center;font-weight:700;color:var(--accent);
+      box-shadow:0 4px 10px rgba(0,0,0,0.06)
+    }
+
+    h1{font-size:20px;margin:0}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    input[type=search], select{
+      padding:10px 14px;border-radius:10px;border:1px solid #e6e9e8;min-width:200px
+    }
+
+    main{padding:22px}
+
+    .filters{display:flex;gap:8px;margin-bottom:16px}
+    .badge{
+      padding:6px 10px;background:#fff;border:1px solid #ddd;
+      border-radius:8px;cursor:pointer;font-size:13px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:16px;
+    }
+
+    .card{
+      background:var(--card);border-radius:14px;padding:12px;
+      box-shadow:0 6px 18px rgba(13,20,25,0.04);
+      transition:0.2s;
+    }
+    .card:hover{
+      transform:translateY(-6px);
+      box-shadow:0 18px 34px rgba(13,20,25,0.08)
+    }
+
+    .media{height:150px;overflow:hidden;border-radius:10px}
+    .media img{width:100%;height:100%;object-fit:cover}
+
+    .title{font-weight:600;font-size:15px;margin-top:8px}
+    .desc{color:var(--muted);font-size:13px;margin-top:4px}
+
+    .tag{
+      margin-top:6px;
+      background:rgba(22,163,74,0.12);color:var(--accent);
+      padding:6px 8px;border-radius:8px;font-size:12px;display:inline-block;
+    }
+
+    .price-row{
+      margin-top:10px;display:flex;align-items:center;justify-content:space-between;
+    }
+
+    .price{font-weight:700;font-size:16px}
+
+    .btn{
+      padding:8px 10px;border-radius:10px;border:0;background:var(--accent);
+      color:white;font-weight:600;cursor:pointer
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">SC</div>
+    <div>
+      <h1>متجر Skin Care — منتجات العناية</h1>
+      <div style="color:var(--muted);font-size:14px">أكثر من 40 منتج مختلف</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="ابحث عن منتج...">
+    <select id="sort">
+      <option value="default">الأكثر ملاءمة</option>
+      <option value="price-asc">السعر الأقل</option>
+      <option value="price-desc">السعر الأعلى</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+  <div class="filters">
+    <div class="badge" data-filter="all">الكل</div>
+    <div class="badge" data-filter="cleanser">منظف</div>
+    <div class="badge" data-filter="serum">سيروم</div>
+    <div class="badge" data-filter="moisturizer">مرطب</div>
+    <div class="badge" data-filter="mask">قناع</div>
+  </div>
+
+  <div id="count" style="margin-bottom:12px;color:var(--muted)"></div>
+
+  <section class="grid" id="grid"></section>
+</main>
+
+<script>
+  const products = [];
+  const types = ["cleanser","serum","moisturizer","mask"];
+  const arab = {
+    cleanser:"منظف", serum:"سيروم",
+    moisturizer:"مرطب", mask:"قناع"
+  }
+
+  // إنشاء 48 منتج تلقائياً
+  for(let i=1;i<=48;i++){
+    const t = types[Math.floor(Math.random()*types.length)];
+    products.push({
+      id:i,
+      name:`${arab[t]} ${i}`,
+      desc:`${arab[t]} عالي الجودة لنضارة البشرة`,
+      price:(Math.random()*40+5).toFixed(1),
+      img:`https://picsum.photos/seed/skin${i}/600/400`,
+      type:t
+    });
+  }
+
+  const grid = document.getElementById("grid");
+  const countEl = document.getElementById("count");
+
+  function render(list){
+    grid.innerHTML = "";
+    list.forEach(p=>{
+      grid.innerHTML += `
+        <article class="card">
+          <div class="media">
+            <img src="${p.img}">
+          </div>
+          <div class="title">${p.name}</div>
+          <div class="desc">${p.desc}</div>
+          <div class="tag">${arab[p.type]}</div>
+          <div class="price-row">
+            <div class="price">$${p.price}</div>
+            <button class="btn" onclick="addToCart(${p.id})">أضف</button>
+          </div>
+        </article>
+      `;
+    });
+    countEl.innerHTML = `${list.length} منتج`;
+  }
+
+  function addToCart(id){
+    const p = products.find(x=>x.id===id);
+    alert(`تم إضافة: ${p.name}`);
+  }
+
+  render(products);
+
+  // الفلترة
+  document.querySelectorAll(".badge").forEach(b=>{
+    b.onclick = ()=>{
+      const f = b.dataset.filter;
+      if(f==="all") render(products);
+      else render(products.filter(p=>p.type===f));
+    }
+  });
+
+  // البحث
+  document.getElementById("search").oninput = (e)=>{
+    const q = e.target.value.toLowerCase();
+    render(products.filter(p=>p.name.toLowerCase().includes(q)));
+  };
+
+  // ترتيب السعر
+  document.getElementById("sort").onchange = (e)=>{
+    const v = e.target.value;
+    const arr = [...products];
+    if(v==="price-asc") arr.sort((a,b)=>a.price-b.price);
+    if(v==="price-desc") arr.sort((a,b)=>b.price-a.price);
+    render(arr);
+  };
+
+</script>
+
+</body>
+</html>
+
